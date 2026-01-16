@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление пользователями</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">Управление пользователями</a>
+        <a href="/" class="btn btn-light">Назад</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Управление пользователями</h2>
+
+    <div th:if="${success}" class="alert alert-success">
+        <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="alert alert-danger">
+        <span th:text="${error}"></span>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Логин</th>
+            <th>Имя</th>
+            <th>Email</th>
+            <th>Группа</th>
+            <th>Роль</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.username}"></td>
+            <td th:text="${user.fullName} ?: 'Не указано'"></td>
+            <td th:text="${user.email} ?: 'Не указан'"></td>
+            <td th:text="${user.studentGroup} ?: 'Не указана'"></td>
+            <td>
+                <span th:if="${user.role == 'ADMIN'}" class="badge bg-danger">Администратор</span>
+                <span th:if="${user.role == 'USER'}" class="badge bg-success">Пользователь</span>
+            </td>
+            <td>
+                <span th:if="${user.enabled}" class="badge bg-success">Активен</span>
+                <span th:if="${!user.enabled}" class="badge bg-secondary">Заблокирован</span>
+            </td>
+            <td>
+                <!--запрет на смену главного админа-->
+                <div th:if="${user.id != 1}">
+                    <form th:action="@{/admin/users/change-role}" method="post" class="d-inline">
+                        <input type="hidden" name="userId" th:value="${user.id}">
+                        <button type="submit" name="newRole" value="ADMIN" class="btn btn-warning btn-sm">Сделать админом</button>
+                        <button type="submit" name="newRole" value="USER" class="btn btn-info btn-sm">Сделать пользователем</button>
+                    </form>
+
+                    <form th:action="@{/admin/users/toggle-status}" method="post" class="d-inline">
+                        <input type="hidden" name="userId" th:value="${user.id}">
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <span th:if="${user.enabled}">Заблокировать</span>
+                            <span th:if="${!user.enabled}">Разблокировать</span>
+                        </button>
+                    </form>
+                </div>
+                <div th:if="${user.id == 1}">
+                    <span class="text-muted">Главный администратор</span>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистика</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">Статистика системы</a>
+        <a href="/" class="btn btn-light">Назад</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Статистика системы спортивных мероприятий</h2>
+
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Всего мероприятий</h5>
+                    <h2 th:text="${totalEvents}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Всего пользователей</h5>
+                    <h2 th:text="${totalUsers}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Среднее кол-во участников</h5>
+                    <h2 th:text="${averageParticipants}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Всего записей</h5>
+                    <h2 th:text="${totalRegistrations}">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5>Активность пользователей</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 text-center">
+                            <h3 class="text-success" th:text="${activeUsersCount}">0</h3>
+                            <p><strong>С записями</strong></p>
+                            <p><span th:text="${activeUsersPercentage}">0</span>%</p>
+                        </div>
+                        <div class="col-md-6 text-center">
+                            <h3 class="text-secondary" th:text="${totalActiveUsers - activeUsersCount}">0</h3>
+                            <p><strong>Без записей</strong></p>
+                            <p><span th:text="${inactiveUsersPercentage}">0</span>%</p>
+                        </div>
+                    </div>
+                    <div class="text-center mt-2">
+                        <small class="text-muted">
+                            Всего активных пользователей: <span th:text="${totalActiveUsers}">0</span><br>
+                            Всего пользователей: <span th:text="${totalUsers}">0</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5>Детальная статистика по видам спорта</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Вид спорта</th>
+                                <th>Количество записей</th>
+                                <th>% от всех записей</th>
+                                <th>Средняя заполняемость</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="entry : ${registrationsBySportType}">
+                                <td th:text="${entry.key}">Вид спорта</td>
+                                <td th:text="${entry.value}">0</td>
+                                <td>
+                                    <span th:if="${percentagesBySportType != null and percentagesBySportType[entry.key] != null}">
+                                        <span th:text="${#numbers.formatDecimal(percentagesBySportType[entry.key], 1, 1)}">0.0</span>%
+                                    </span>
+                                    <span th:if="${percentagesBySportType == null or percentagesBySportType[entry.key] == null}">
+                                        0.0%
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${fillPercentagesBySportType != null and fillPercentagesBySportType[entry.key] != null}">
+                                        <span th:text="${#numbers.formatDecimal(fillPercentagesBySportType[entry.key], 1, 1)}">0.0</span>%
+                                    </span>
+                                    <span th:if="${fillPercentagesBySportType == null or fillPercentagesBySportType[entry.key] == null}">
+                                        Н/Д
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr class="table-secondary fw-bold">
+                                <td>Итого:</td>
+                                <td th:text="${totalRegistrations}">0</td>
+                                <td>100%</td>
+                                <td>-</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <h5>Справка:</h5>
+        <ul>
+            <li><strong>Всего мероприятий:</strong> общее количество спортивных мероприятий в системе</li>
+            <li><strong>Всего пользователей:</strong> количество зарегистрированных пользователей</li>
+            <li><strong>Среднее кол-во участников:</strong> среднее количество участников на одно мероприятие</li>
+            <li><strong>Пользователи с записями:</strong> активные пользователи, записанные хотя бы на одно мероприятие</li>
+            <li><strong>Пользователи без записей:</strong> активные пользователи, не записанные ни на одно мероприятие</li>
+            <li><strong>% от всех записей:</strong> процент записей данного вида спорта от общего числа записей</li>
+            <li><strong>Средняя заполняемость:</strong> средний процент заполнения мест на мероприятиях данного вида спорта</li>
+        </ul>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
